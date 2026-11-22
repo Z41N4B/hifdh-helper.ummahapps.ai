@@ -638,7 +638,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
     <h3>Also included</h3>
     <ul>
       <li>See which surahs are revised this cycle, juz by juz, and tap any surah you revised to mark it.</li>
-      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. You can change these days in Settings. Mark one page or a range such as 30-35, and choose whether revising them counts as that day’s revision.</li>
+      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. You can change these days in Settings. Mark one page or a range such as 30-45 (kept in batches of up to 5 pages), and choose whether revising them counts as that day’s revision.</li>
       <li>Modes for being sick, travelling or on your period, so your plan fits your day.</li>
       <li>A Ramadan mode: set how many times you want to read the whole Qur’an (khatm), start anywhere, and track the pages you read each day.</li>
       <li>See how much of your revision cycle is done in Your plan, and how many cycles a month you are on pace for.</li>
@@ -1015,11 +1015,14 @@ function hardParse(txt){
 }
 function hardWhen(){ return listAnd(hardSteps().map(function(n, i){ return i || n !== 1 ? tr('{n} {u} later', { n: n, u: plu(n, 'days') }) : tr('the next day'); })); }
 // Which part of the page a hard page is, as shown: "p.12", "p.12 lines 1–8" or "p.12 lines 8–15" (1–7 and 7–13 in the 13-line mushaf).
-function hardPart(h){ var m = Math.ceil(LINES / 2); return pgL(h.pg) + ['', ' ' + tr('lines {a}–{b}', { a: 1, b: m }), ' ' + tr('lines {a}–{b}', { a: m, b: LINES })][h.half || 0]; }
+// A hard entry can be a batch of whole pages: { pg: first page, to: last page }. Older entries have no `to` and are one page.
+function hardEnd(h){ return !h.half && h.to > h.pg ? h.to : h.pg; }
+function hardSize(h){ return h.half ? 0.5 : hardEnd(h) - h.pg + 1; }
+function hardPart(h){ var m = Math.ceil(LINES / 2); if (hardEnd(h) > h.pg) return fmtR([h.pg, hardEnd(h)]); return pgL(h.pg) + ['', ' ' + tr('lines {a}–{b}', { a: 1, b: m }), ' ' + tr('lines {a}–{b}', { a: m, b: LINES })][h.half || 0]; }
 // The lines a hard page covers, and its size in pages.
 function hardIv(h){
   var m = Math.ceil(LINES / 2), a = h.pg - 1;
-  return h.half === 1 ? [a, a + m / LINES] : h.half === 2 ? [a + (m - 1) / LINES, h.pg] : [a, h.pg];
+  return h.half === 1 ? [a, a + m / LINES] : h.half === 2 ? [a + (m - 1) / LINES, h.pg] : [a, hardEnd(h)];
 }
 // A typed page or range of pages: "30", "30-35", "30 – 35", "٣٠-٣٥". Up to 60 pages at once.
 function hardRange(v){
@@ -1031,8 +1034,10 @@ function hardRange(v){
   if (!(a >= 1 && b <= PAGES) || b - a >= 60) return null;
   return [a, b];
 }
-function hardName(h){ return namesIn([hardIv(h)]) || rangeLabel(h.pg, h.pg); }
-function hardKey(h){ return h.pg + '-' + (h.half || 0); }
+function hardName(h){ return namesIn([hardIv(h)]) || rangeLabel(h.pg, hardEnd(h)); }
+function hardKey(h){ return h.pg + '-' + (h.half || 0) + (hardEnd(h) > h.pg ? '-' + hardEnd(h) : ''); }
+// The hard entry a button belongs to, by its key.
+function hardByKey(H, k){ return H.filter(function(x){ return hardKey(x) === k; })[0]; }
 function hardOf(P){ return Array.isArray(P.hard) ? P.hard : (P.hard = []); }
 // When a hard page's next extra review is due. Days off sick do not count, so reviews wait rather than pile up:
 // while still sick nothing is due, and afterwards each review is pushed back by the sick days.
@@ -1558,6 +1563,7 @@ function normHard(a){
   return a.filter(function(h){
     if (!h || !Number.isInteger(h.pg) || h.pg < 1 || h.pg > PAGES || !/^\d{4}-\d\d-\d\d$/.test(h.m || '')) return false;
     if (!(h.half === 1 || h.half === 2)) h.half = 0;
+    if (h.half || !(Number.isInteger(h.to) && h.to > h.pg && h.to <= PAGES)) delete h.to;
     if (seen[hardKey(h)]) return false;
     if (!(Number.isInteger(h.st) && h.st >= 0 && h.st < 8)) h.st = 0;
     if (h.last && !/^\d{4}-\d\d-\d\d$/.test(h.last)) h.last = null;
@@ -1617,7 +1623,7 @@ function moveMushaf(P, to){
     if (l.o) l.o = amt(l.o, 100);
     if (Array.isArray(l.ox)) l.ox = miv(l.ox);
   });
-  (P.hard || []).forEach(function(x){ x.pg = mpg(x.pg); });
+  (P.hard || []).forEach(function(x){ x.pg = mpg(x.pg); if (x.to){ x.to = mpg(x.to); if (!(x.to > x.pg)) delete x.to; } });
   (P.prep || []).forEach(function(c){ c.a = mpg(c.a); c.b = Math.max(c.a, mpg(c.b)); if (c.x1 > c.x0){ c.x0 = mx(c.x0); c.x1 = Math.max(c.x0 + 1 / B.lines, mx(c.x1)); } });
   prepUI = null;
   Object.keys(P.rlog || {}).forEach(function(d){ P.rlog[d] = amt(P.rlog[d], 10); });
@@ -1816,7 +1822,7 @@ function srHtml(st, logs, sr, d, t, doneR){
   return h + '</div>' + fc + (left ? '<p class="wnote">' + tr('Revise them in this order. What you log is ticked off from the top.') + '</p>' : '') + nxt;
 }
 function hardItem(h, st, extra){
-  return '<li><span>' + esc(hardName(h)) + '<small>' + tr(h.half ? 'Hard half page' : 'Hard page') + ' · ' + tr('extra review {k} of {n}', { k: st + 1, n: hardSteps().length }) + (extra || '') + '</small></span><b>' + hardPart(h) + '</b></li>';
+  return '<li><span>' + esc(hardName(h)) + '<small>' + tr(h.half ? 'Hard half page' : hardEnd(h) > h.pg ? 'Hard pages' : 'Hard page') + ' · ' + tr('extra review {k} of {n}', { k: st + 1, n: hardSteps().length }) + (extra || '') + '</small></span><b>' + hardPart(h) + '</b></li>';
 }
 // Hard-page reviews done per day: { 'YYYY-MM-DD': count }.
 function hardLogOf(P){ return P.hardLog && typeof P.hardLog === 'object' ? P.hardLog : (P.hardLog = {}); }
@@ -2145,16 +2151,16 @@ function hardCard(P, d, t, groups){
   var due = d === t ? H.filter(function(h){ return hardDue(h) <= t; }).sort(function(a, b){ return a.pg - b.pg || (a.half || 0) - (b.half || 0); }) : [];
   var rest = H.filter(function(h){ return due.indexOf(h) < 0; }).sort(function(a, b){ return hardDue(a) < hardDue(b) ? -1 : hardDue(a) > hardDue(b) ? 1 : a.pg - b.pg || (a.half || 0) - (b.half || 0); });
   var h = '<section class="card s-hard" aria-labelledby="h-hard"><div class="card-h"><div class="ttl"><h2 id="h-hard">' + tr('Hard pages') + '</h2></div>' +
-    '<span class="label">' + (H.length ? qp(H.reduce(function(s, x){ return s + (x.half ? 0.5 : 1); }, 0)) : '') + '</span></div>';
+    '<span class="label">' + (H.length ? qp(H.reduce(function(s, x){ return s + hardSize(x); }, 0)) : '') + '</span></div>';
   h += '<p class="why">' + (H.length ? tr('Each hard page comes back {when}, on top of your normal revision. Tap Still hard to start it again.', { when: hardWhen() })
     : tr('Found a page hard? Mark it and it comes back {when}, on top of your normal revision.', { when: hardWhen() })) + '</p>';
   if (due.length){
-    var dueSize = due.reduce(function(s, x){ return s + (x.half ? 0.5 : 1); }, 0);
+    var dueSize = due.reduce(function(s, x){ return s + hardSize(x); }, 0);
     h += '<div class="where"><div class="where-h"><span class="label">' + tr('Due today') + '</span><span>' + qp(dueSize) + '</span></div><ul class="hlist">' +
       due.map(function(x){
         var dd = hardDue(x), late = dd < t ? ' · ' + tr('was due {d}', { d: fmtDate(dd, short) }) : '';
         return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + tr('Extra review {k} of {n}', { k: hardSt(x) + 1, n: hardSteps().length }) + late + '</small></span><b>' + hardPart(x) + '</b></div>' +
-          '<div class="hb"><button class="btn sm solid" data-a="hardok" data-pg="' + x.pg + '" data-half="' + (x.half || 0) + '">' + tr('Revised') + '</button><button class="btn sm" data-a="hardagain" data-pg="' + x.pg + '" data-half="' + (x.half || 0) + '">' + tr('Still hard') + '</button></div></li>';
+          '<div class="hb"><button class="btn sm solid" data-a="hardok" data-k="' + hardKey(x) + '">' + tr('Revised') + '</button><button class="btn sm" data-a="hardagain" data-k="' + hardKey(x) + '">' + tr('Still hard') + '</button></div></li>';
       }).join('') + '</ul></div>';
     if (!P.settings.days[parse(d).getDay()]) h += '<p class="wnote">' + tr('It’s a rest day, so do whatever you can. Anything you can’t do today carries on to tomorrow.') + '</p>';
   } else if (H.length && d === t){
@@ -2168,13 +2174,13 @@ function hardCard(P, d, t, groups){
     h += '<details class="hall"' + (d !== t || hallOpen ? ' open' : '') + ' data-hall><summary>' + (due.length ? tr('Other hard pages') : tr('All hard pages')) + ' (' + rest.length + ')</summary><ul class="hlist">' +
       rest.map(function(x){
         return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + tr('Next extra review {d} · {k} of {n}', { d: fmtDate(hardDue(x), short), k: hardSt(x) + 1, n: hardSteps().length }) + '</small></span><b>' + hardPart(x) + '</b>' +
-          xBtn('hardrm', 'data-pg="' + x.pg + '" data-half="' + (x.half || 0) + '"', 'hardrm:' + hardKey(x), tr('Take {x} off the hard list', { x: hardPart(x) })) + '</div></li>';
+          xBtn('hardrm', 'data-k="' + hardKey(x) + '"', 'hardrm:' + hardKey(x), tr('Take {x} off the hard list', { x: hardPart(x) })) + '</div></li>';
       }).join('') + '</ul></details>';
   }
   if (d > t) h += '<p class="wnote">' + tr('{go} to mark a page as hard.', { go: '<button class="linkb" data-a="today">' + tr('Go to today') + '</button>' }) + '</p>';
   // Any day up to today: a page marked as hard counts from today.
   if (d <= t){
-    var isHard = {}; H.forEach(function(x){ if ((x.half || 0) === hpHalf) isHard[x.pg] = true; });
+    var isHard = {}; H.forEach(function(x){ if ((x.half || 0) === hpHalf && !x.to) isHard[x.pg] = true; });
     var pick = groups.filter(function(g){ return g.pages.length; }).map(function(g){
       return '<div class="pgrp"><span class="label">' + g.name + '</span><div class="pchips">' + g.pages.slice(0, 40).map(function(n){
         return '<button type="button" class="chip xs" data-a="hardadd" data-pg="' + n + '" aria-pressed="' + !!isHard[n] + '">' + n + '</button>';
@@ -2185,7 +2191,7 @@ function hardCard(P, d, t, groups){
     }).join('') + '</div>';
     h += '<div class="hadd"><label for="hardPg">' + tr('Mark a page as hard') + '</label>' + halfChips + '<div class="hrow"><input class="inp" id="hardPg" type="text" inputmode="text" autocomplete="off" placeholder="' + tr('Page, or pages like 30-35') + '" aria-describedby="hardPgHint" value="' + esc(hpVal) + '">' +
       '<button class="btn sm hardb" data-a="hardadd">' + tr('Mark as hard') + '</button></div>' +
-      '<small class="hint" id="hardPgHint">' + tr('Type one page, or a range such as 30-35 to mark each of those pages.') + '</small>' +
+      '<small class="hint" id="hardPgHint">' + tr('Type one page, or a range such as 30-45. A range is kept in batches of up to 5 pages.') + '</small>' +
       (pick ? '<details class="hall"' + (hpOpen ? ' open' : '') + ' data-hp><summary>' + tr('Or pick one of today’s pages') + '</summary>' + pick + '</details>' : '') + '</div>';
   }
   return h + '</section>';
@@ -3286,16 +3292,20 @@ document.addEventListener('click', function(e){
       // Typed: one page, or a range of pages such as 30-35 (Arabic digits too). Each page in the range is marked.
       var rg = hardRange(inp && inp.value);
       if (!rg){ if (inp){ inp.focus(); inp.setAttribute('aria-invalid', 'true'); } return; }
-      for (var q = rg[0]; q <= rg[1]; q++){
-        var e1 = H.filter(function(x){ return x.pg === q && (x.half || 0) === hpHalf; })[0];
+      // Whole pages are kept in batches of up to 5 (30-45 becomes 30–34, 35–39, 40–44 and 45). Half pages stay one by one.
+      var step = hpHalf ? 1 : 5;
+      for (var q = rg[0]; q <= rg[1]; q += step){
+        var nw = { pg: q, half: hpHalf, m: todayIso(), st: 0, last: null }, end = Math.min(rg[1], q + step - 1);
+        if (end > q) nw.to = end;
+        var e1 = hardByKey(H, hardKey(nw));
         if (e1){ e1.st = 0; e1.m = todayIso(); e1.last = null; }      // marking again starts its extra reviews over
-        else H.push({ pg: q, half: hpHalf, m: todayIso(), st: 0, last: null });
+        else H.push(nw);
       }
       hpVal = ''; touch(); render(); return;
     }
     var pg = Number(t.dataset.pg);
     if (!(pg >= 1 && pg <= PAGES)) return;
-    var ex = H.filter(function(x){ return x.pg === pg && (x.half || 0) === hpHalf; })[0];
+    var ex = H.filter(function(x){ return x.pg === pg && (x.half || 0) === hpHalf && !x.to; })[0];
     if (ex && t.dataset.pg){ H.splice(H.indexOf(ex), 1); }            // tapping a marked page chip again unmarks it
     else if (ex){ ex.st = 0; ex.m = todayIso(); ex.last = null; }     // marking again starts its extra reviews over
     else H.push({ pg: pg, half: hpHalf, m: todayIso(), st: 0, last: null });
@@ -3305,7 +3315,7 @@ document.addEventListener('click', function(e){
   else if (a === 'hardhalf'){ hpHalf = Number(t.dataset.half) || 0; render(); }
   else if (a === 'hardrev'){ cur().settings.hardRev = !!t.checked; touch(); render(); }
   else if (a === 'hardok' || a === 'hardagain' || a === 'hardrm'){
-    var H2 = hardOf(cur()), pg2 = Number(t.dataset.pg), hf2 = Number(t.dataset.half) || 0, hx = H2.filter(function(x){ return x.pg === pg2 && (x.half || 0) === hf2; })[0];
+    var H2 = hardOf(cur()), pg2 = Number(t.dataset.pg), hf2 = Number(t.dataset.half) || 0, hx = t.dataset.k ? hardByKey(H2, t.dataset.k) : H2.filter(function(x){ return x.pg === pg2 && (x.half || 0) === hf2 && !x.to; })[0];
     if (!hx) return;
     if (a === 'hardrm' && !armed(t.dataset.key)) return;
     if (a === 'hardrm') H2.splice(H2.indexOf(hx), 1);

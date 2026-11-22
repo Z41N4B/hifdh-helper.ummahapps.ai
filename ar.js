@@ -358,7 +358,7 @@ window.HH_AR = {
 "Page number": "رقم الصفحة",
 "Mark as hard": "علّمها صعبة",
 "Page, or pages like 30-35": "صفحة، أو صفحات مثل ٣٠-٣٥",
-"Type one page, or a range such as 30-35 to mark each of those pages.": "اكتب صفحة واحدة، أو مجموعة صفحات مثل ٣٠-٣٥ لتعليمها كلها.",
+"Type one page, or a range such as 30-45. A range is kept in batches of up to 5 pages.": "اكتب صفحة واحدة، أو مجموعة صفحات مثل ٣٠-٤٥. تُحفظ المجموعة دفعاتٍ كل منها ٥ صفحات على الأكثر.",
 "Count hard pages I revise as today’s revision": "احسب ما أراجعه من الصفحات الصعبة من مراجعة اليوم",
 "When you tap Revised or Still hard, that page is also marked revised on the Revision card for today.": "عندما تضغط «راجعتها» أو «ما زالت صعبة» تُعلَّم الصفحة مراجَعةً في بطاقة المراجعة لليوم أيضًا.",
 "Or pick one of today’s pages": "أو اختر إحدى صفحات اليوم",
