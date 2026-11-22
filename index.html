@@ -280,6 +280,8 @@ h1,h2,p,ul,dl{margin:0}
 .muted{color:var(--muted)}
 
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.hrev{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.92rem;cursor:pointer}
+.hrev input{width:18px;height:18px;margin-top:2px;accent-color:var(--hard);flex:none}
 .btn.hardb{background:var(--hard); border-color:var(--hard); color:#fff}
 .installb{appearance:none; flex:none; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 13px var(--f-body); padding:7px 13px; border-radius:999px; cursor:pointer; min-height:36px}
 #installHelp{flex-direction:column; align-items:stretch}
@@ -636,7 +638,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
     <h3>Also included</h3>
     <ul>
       <li>See which surahs are revised this cycle, juz by juz, and tap any surah you revised to mark it.</li>
-      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. You can change these days in Settings.</li>
+      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. You can change these days in Settings. Mark one page or a range such as 30-35, and choose whether revising them counts as that day’s revision.</li>
       <li>Modes for being sick, travelling or on your period, so your plan fits your day.</li>
       <li>A Ramadan mode: set how many times you want to read the whole Qur’an (khatm), start anywhere, and track the pages you read each day.</li>
       <li>See how much of your revision cycle is done in Your plan, and how many cycles a month you are on pace for.</li>
@@ -1018,6 +1020,16 @@ function hardPart(h){ var m = Math.ceil(LINES / 2); return pgL(h.pg) + ['', ' ' 
 function hardIv(h){
   var m = Math.ceil(LINES / 2), a = h.pg - 1;
   return h.half === 1 ? [a, a + m / LINES] : h.half === 2 ? [a + (m - 1) / LINES, h.pg] : [a, h.pg];
+}
+// A typed page or range of pages: "30", "30-35", "30 – 35", "٣٠-٣٥". Up to 60 pages at once.
+function hardRange(v){
+  var s = String(v || '').replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 1632); }).replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0) - 1776); }).trim();
+  var m = s.match(/^(\d+)\s*(?:[-–—~]|to|إلى|الى)?\s*(\d+)?$/i);
+  if (!m) return null;
+  var a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+  if (b < a){ var c = a; a = b; b = c; }
+  if (!(a >= 1 && b <= PAGES) || b - a >= 60) return null;
+  return [a, b];
 }
 function hardName(h){ return namesIn([hardIv(h)]) || rangeLabel(h.pg, h.pg); }
 function hardKey(h){ return h.pg + '-' + (h.half || 0); }
@@ -1492,6 +1504,8 @@ function normPerson(p, i){
   s.ramadan = normRamadan(s.ramadan);
   if (srParse(Array.isArray(s.srSteps) ? s.srSteps.join(',') : '').err) s.srSteps = SR_DEFAULT.slice();
   if (hardParse(Array.isArray(s.hardSteps) ? s.hardSteps.join(',') : '').err) s.hardSteps = HARD_STEPS.slice();
+  // Hard page reviews also count as the day's revision (switched on from the Hard pages card).
+  s.hardRev = s.hardRev === true;
   // One-time update: the old default 1, 3, 7, 14, 30 becomes 3, 7, 14, 30 (a 1-day gap repeats the every-day weeks).
   if (!s.srV){ if (s.srSteps.join(',') === '1,3,7,14,30') s.srSteps = SR_DEFAULT.slice(); s.srV = 2; }
   var logs = (p && p.logs && typeof p.logs === 'object') ? p.logs : {};
@@ -2146,6 +2160,10 @@ function hardCard(P, d, t, groups){
   } else if (H.length && d === t){
     h += '<p class="wnote">' + (dayEffects(P.settings, d).mode === 'sick' ? tr('Hard pages are paused while you rest. Their reviews pick up again when you’re better.') : tr('No hard pages due today.')) + '</p>';
   }
+  if (H.length && d === t){
+    h += '<label class="hrev"><input type="checkbox" data-a="hardrev"' + (P.settings.hardRev ? ' checked' : '') + '> <span>' + tr('Count hard pages I revise as today’s revision') + '</span></label>';
+    if (P.settings.hardRev) h += '<p class="wnote">' + tr('When you tap Revised or Still hard, that page is also marked revised on the Revision card for today.') + '</p>';
+  }
   if (rest.length){
     h += '<details class="hall"' + (d !== t || hallOpen ? ' open' : '') + ' data-hall><summary>' + (due.length ? tr('Other hard pages') : tr('All hard pages')) + ' (' + rest.length + ')</summary><ul class="hlist">' +
       rest.map(function(x){
@@ -2165,8 +2183,9 @@ function hardCard(P, d, t, groups){
     var halfChips = '<div class="chips" role="group" aria-label="' + tr('Which part of the page') + '">' + [['0', 'Whole page'], ['1', 'First half'], ['2', 'Second half']].map(function(c){
       return '<button type="button" class="chip xs" data-a="hardhalf" data-half="' + c[0] + '" aria-pressed="' + (hpHalf === Number(c[0])) + '">' + tr(c[1]) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="hadd"><label for="hardPg">' + tr('Mark a page as hard') + '</label>' + halfChips + '<div class="hrow"><input class="inp" id="hardPg" type="number" inputmode="numeric" min="1" max="' + PAGES + '" step="1" placeholder="' + tr('Page number') + '" value="' + esc(hpVal) + '">' +
+    h += '<div class="hadd"><label for="hardPg">' + tr('Mark a page as hard') + '</label>' + halfChips + '<div class="hrow"><input class="inp" id="hardPg" type="text" inputmode="text" autocomplete="off" placeholder="' + tr('Page, or pages like 30-35') + '" aria-describedby="hardPgHint" value="' + esc(hpVal) + '">' +
       '<button class="btn sm hardb" data-a="hardadd">' + tr('Mark as hard') + '</button></div>' +
+      '<small class="hint" id="hardPgHint">' + tr('Type one page, or a range such as 30-35 to mark each of those pages.') + '</small>' +
       (pick ? '<details class="hall"' + (hpOpen ? ' open' : '') + ' data-hp><summary>' + tr('Or pick one of today’s pages') + '</summary>' + pick + '</details>' : '') + '</div>';
   }
   return h + '</section>';
@@ -3262,9 +3281,21 @@ document.addEventListener('click', function(e){
     touch(); render();
   }
   else if (a === 'hardadd'){
-    var inp = $('#hardPg'), pg = t.dataset.pg ? Number(t.dataset.pg) : Math.round(parseFloat(inp && inp.value));
-    if (!(pg >= 1 && pg <= PAGES)){ if (inp){ inp.focus(); inp.setAttribute('aria-invalid', 'true'); } return; }
-    var H = hardOf(cur()), ex = H.filter(function(x){ return x.pg === pg && (x.half || 0) === hpHalf; })[0];
+    var inp = $('#hardPg'), H = hardOf(cur());
+    if (!t.dataset.pg){
+      // Typed: one page, or a range of pages such as 30-35 (Arabic digits too). Each page in the range is marked.
+      var rg = hardRange(inp && inp.value);
+      if (!rg){ if (inp){ inp.focus(); inp.setAttribute('aria-invalid', 'true'); } return; }
+      for (var q = rg[0]; q <= rg[1]; q++){
+        var e1 = H.filter(function(x){ return x.pg === q && (x.half || 0) === hpHalf; })[0];
+        if (e1){ e1.st = 0; e1.m = todayIso(); e1.last = null; }      // marking again starts its extra reviews over
+        else H.push({ pg: q, half: hpHalf, m: todayIso(), st: 0, last: null });
+      }
+      hpVal = ''; touch(); render(); return;
+    }
+    var pg = Number(t.dataset.pg);
+    if (!(pg >= 1 && pg <= PAGES)) return;
+    var ex = H.filter(function(x){ return x.pg === pg && (x.half || 0) === hpHalf; })[0];
     if (ex && t.dataset.pg){ H.splice(H.indexOf(ex), 1); }            // tapping a marked page chip again unmarks it
     else if (ex){ ex.st = 0; ex.m = todayIso(); ex.last = null; }     // marking again starts its extra reviews over
     else H.push({ pg: pg, half: hpHalf, m: todayIso(), st: 0, last: null });
@@ -3272,12 +3303,17 @@ document.addEventListener('click', function(e){
     touch(); render();
   }
   else if (a === 'hardhalf'){ hpHalf = Number(t.dataset.half) || 0; render(); }
+  else if (a === 'hardrev'){ cur().settings.hardRev = !!t.checked; touch(); render(); }
   else if (a === 'hardok' || a === 'hardagain' || a === 'hardrm'){
     var H2 = hardOf(cur()), pg2 = Number(t.dataset.pg), hf2 = Number(t.dataset.half) || 0, hx = H2.filter(function(x){ return x.pg === pg2 && (x.half || 0) === hf2; })[0];
     if (!hx) return;
     if (a === 'hardrm' && !armed(t.dataset.key)) return;
     if (a === 'hardrm') H2.splice(H2.indexOf(hx), 1);
     if (a !== 'hardrm'){ var HL = hardLogOf(cur()); HL[todayIso()] = (HL[todayIso()] || 0) + 1; }
+    if (a !== 'hardrm' && cur().settings.hardRev){
+      var tdy = todayIso(), Lh = cur().logs[tdy] || (cur().logs[tdy] = { n: 0, r: 0, o: 0 });
+      Lh.ox = unionIv(Array.isArray(Lh.ox) ? normIv(Lh.ox) : [], [hardIv(hx)]);
+    }
     if (a === 'hardagain'){ hx.st = 0; hx.m = todayIso(); hx.last = null; }
     else if (a === 'hardok'){ hx.st = hardSt(hx) + 1; hx.last = todayIso(); if (hx.st >= hardSteps().length) H2.splice(H2.indexOf(hx), 1); }
     touch(); render();
@@ -3295,7 +3331,7 @@ document.addEventListener('click', function(e){
   else if (a === 'save'){
     if (validate(draft).length) return;
     var f = clone(draft); var nm = String(f.name || '').trim().slice(0, 24); delete f.name; delete f._wTouched;
-    f.pauses = clone(pausesOf(cur().settings)); f.breaks = clone(breaksOf(cur().settings)); f.ramadan = clone(cur().settings.ramadan || null);
+    f.hardRev = cur().settings.hardRev === true; f.pauses = clone(pausesOf(cur().settings)); f.breaks = clone(breaksOf(cur().settings)); f.ramadan = clone(cur().settings.ramadan || null);
     var spp = srParse(f.srText); if (spp.steps) f.srSteps = spp.steps; delete f.srText;
     var hpp = hardParse(f.hardText); if (f.hardText != null && hpp.steps) f.hardSteps = hpp.steps; delete f.hardText;
     if (isHafidh(f, cur().logs)) f.goalPages = PAGES;
