@@ -406,7 +406,7 @@ window.HH_AR = {
 // Settings: validation
 "Use up to 8 review days.": "استخدم 8 أيام مراجعة على الأكثر.",
 "Review days must be whole numbers from 1 to 365.": "يجب أن تكون أيام المراجعة أعدادًا صحيحة من 1 إلى 365.",
-"Review days must go up, for example 3, 7, 14, 30.": "يجب أن تكون أيام المراجعة تصاعدية، مثل 3, 7, 14, 30.",
+"Review days must go up, for example 3, 7, 10, 14, 21.": "يجب أن تكون أيام المراجعة تصاعدية، مثل 3, 7, 10, 14, 21.",
 "Enter a name.": "أدخل اسمًا.",
 "The goal must be between 1 and {n} pages.": "يجب أن يكون الهدف بين 1 و{n} {u}.",
 "More pages are marked as learned than the goal. Raise the goal or remove a range.": "صفحاتك المحفوظة أكثر من الهدف. ارفع الهدف أو احذف بعض الصفحات.",
@@ -491,7 +491,7 @@ window.HH_AR = {
 "Then every day for (days)": "ثم كل يوم لمدة (أيام)",
 "Counted from the start of the next week. 21 days is 3 weeks. Use 0 to stop after the week it was learned.": "تُحسب من بداية الأسبوع التالي. 21 يومًا = 3 أسابيع. اكتب 0 لتتوقف بعد أسبوع الحفظ.",
 "Then review after (days)": "ثم راجع بعد (أيام)",
-"Counted from the end of the every-day days, separated by commas, for example 3, 7, 14, 30. Leave it empty to go straight into the older revision cycle.": "تُحسب من آخر أيام المراجعة اليومية، وافصل بينها بفواصل، مثل 3, 7, 14, 30. اتركه فارغًا لتدخل مباشرة في دورة مراجعة القديم.",
+"Counted from the end of the every-day days, separated by commas, for example 3, 7, 10, 14, 21. Leave it empty to go straight into the older revision cycle.": "تُحسب من آخر أيام المراجعة اليومية، وافصل بينها بفواصل، مثل 3, 7, 10, 14, 21. اتركه فارغًا لتدخل مباشرة في دورة مراجعة القديم.",
 "Days you study": "الأيام التي تدرس فيها",
 "Daily amounts are spread over these days only.": "تتوزع المقادير اليومية على هذه الأيام فقط.",
 
