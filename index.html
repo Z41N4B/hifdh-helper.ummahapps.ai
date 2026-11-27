@@ -638,7 +638,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
     <h3>Also included</h3>
     <ul>
       <li>See which surahs are revised this cycle, juz by juz, and tap any surah you revised to mark it.</li>
-      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. You can change these days in Settings. Mark one page or a range such as 30-45 (kept in batches of up to 5 pages), and choose whether revising them counts as that day’s revision.</li>
+      <li>Hard pages come back the next day, 3 days later and 7 days later, on top of normal revision. Slightly hard pages come back once, 7 days later. You can change these days in Settings. Mark one page or a range such as 30-45 (kept in batches of up to 5 pages), and choose whether revising them counts as that day’s revision.</li>
       <li>Modes for being sick, travelling or on your period, so your plan fits your day.</li>
       <li>A Ramadan mode: set how many times you want to read the whole Qur’an (khatm), start anywhere, and track the pages you read each day.</li>
       <li>See how much of your revision cycle is done in Your plan, and how many cycles a month you are on pace for.</li>
@@ -1004,8 +1004,13 @@ var SR_DEFAULT = [3, 7, 10, 14, 21];
 // A hard page gets extra reviews this many days apart, then leaves the list. It can be changed in Settings.
 var HARD_STEPS = [1, 3, 7];
 function hardSteps(st){ st = st || cur().settings; return Array.isArray(st.hardSteps) && st.hardSteps.length ? st.hardSteps : HARD_STEPS; }
+// A slightly hard page (lv: 1) comes back fewer times: once after 7 days by default. It can be changed in Settings.
+var SLIGHT_STEPS = [7];
+function slightSteps(st){ st = st || cur().settings; return Array.isArray(st.slightSteps) && st.slightSteps.length ? st.slightSteps : SLIGHT_STEPS; }
+// The days between extra reviews for this page, by how hard it is.
+function stepsOf(h){ return h && h.lv === 1 ? slightSteps() : hardSteps(); }
 // Which extra review a hard page is on, kept within the list if it was made shorter.
-function hardSt(h){ return Math.min(h.st, hardSteps().length - 1); }
+function hardSt(h){ return Math.min(h.st, stepsOf(h).length - 1); }
 function hardParse(txt){
   var a = String(txt || '').split(/[\s,،]+/).filter(Boolean).map(Number);
   if (!a.length) return { err: tr('Enter at least one number of days for hard pages.') };
@@ -1013,7 +1018,7 @@ function hardParse(txt){
   for (var i = 0; i < a.length; i++) if (!(Number.isInteger(a[i]) && a[i] >= 1 && a[i] <= 365)) return { err: tr('Days for hard pages must be whole numbers from 1 to 365.') };
   return { steps: a };
 }
-function hardWhen(){ return listAnd(hardSteps().map(function(n, i){ return i || n !== 1 ? tr('{n} {u} later', { n: n, u: plu(n, 'days') }) : tr('the next day'); })); }
+function hardWhen(lv){ return listAnd((lv === 1 ? slightSteps() : hardSteps()).map(function(n, i){ return i || n !== 1 ? tr('{n} {u} later', { n: n, u: plu(n, 'days') }) : tr('the next day'); })); }
 // Which part of the page a hard page is, as shown: "p.12", "p.12 lines 1–8" or "p.12 lines 8–15" (1–7 and 7–13 in the 13-line mushaf).
 // A hard entry can be a batch of whole pages: { pg: first page, to: last page }. Older entries have no `to` and are one page.
 function hardEnd(h){ return !h.half && h.to > h.pg ? h.to : h.pg; }
@@ -1042,7 +1047,7 @@ function hardOf(P){ return Array.isArray(P.hard) ? P.hard : (P.hard = []); }
 // When a hard page's next extra review is due. Days off sick do not count, so reviews wait rather than pile up:
 // while still sick nothing is due, and afterwards each review is pushed back by the sick days.
 function hardDue(h){
-  var base = h.last || h.m, due = iso(addDays(parse(base), hardSteps()[hardSt(h)]));
+  var base = h.last || h.m, due = iso(addDays(parse(base), stepsOf(h)[hardSt(h)]));
   breaksOf(cur().settings).filter(function(b){ return b.mode === 'sick'; }).forEach(function(b){
     var from = b.from > base ? b.from : base, to = b.to || iso(addDays(parse(todayIso()), 1));
     if (from <= due && to > from) due = iso(addDays(parse(due), diffDays(from, to)));
@@ -1054,7 +1059,7 @@ function hardForecast(P, from, to){
   var out = {};
   hardOf(P).forEach(function(h){
     var x = hardDue(h); if (x < from) x = from;
-    var S = hardSteps();
+    var S = stepsOf(h);
     for (var st = hardSt(h); st < S.length && x <= to; st++){
       (out[x] = out[x] || []).push({ h: h, st: st });
       if (st + 1 < S.length) x = iso(addDays(parse(x), S[st + 1]));
@@ -1509,6 +1514,7 @@ function normPerson(p, i){
   s.ramadan = normRamadan(s.ramadan);
   if (srParse(Array.isArray(s.srSteps) ? s.srSteps.join(',') : '').err) s.srSteps = SR_DEFAULT.slice();
   if (hardParse(Array.isArray(s.hardSteps) ? s.hardSteps.join(',') : '').err) s.hardSteps = HARD_STEPS.slice();
+  if (hardParse(Array.isArray(s.slightSteps) ? s.slightSteps.join(',') : '').err) s.slightSteps = SLIGHT_STEPS.slice();
   // Hard page reviews also count as the day's revision (switched on from the Hard pages card).
   s.hardRev = s.hardRev === true;
   // One-time update: the old default 1, 3, 7, 14, 30 becomes 3, 7, 14, 30 (a 1-day gap repeats the every-day weeks).
@@ -1557,7 +1563,8 @@ function normReads(o){
   if (o && typeof o === 'object') Object.keys(o).forEach(function(k){ if (o[k] === true && /^\d{4}-\d\d-\d\d$/.test(k)) out[k] = true; });
   return out;
 }
-// Pages marked hard: { pg: page number, half: 0 whole / 1 first half / 2 second half, m: date marked, st: extra reviews done, last: date of last one }.
+// Pages marked hard: { pg: page number, half: 0 whole / 1 first half / 2 second half, m: date marked, st: extra reviews done, last: date of last one,
+//   lv: 1 when only slightly hard (older entries have no lv and are hard) }.
 function normHard(a){
   if (!Array.isArray(a)) return [];
   var seen = {};
@@ -1568,6 +1575,7 @@ function normHard(a){
     if (seen[hardKey(h)]) return false;
     if (!(Number.isInteger(h.st) && h.st >= 0 && h.st < 8)) h.st = 0;
     if (h.last && !/^\d{4}-\d\d-\d\d$/.test(h.last)) h.last = null;
+    if (h.lv !== 1) delete h.lv;
     return (seen[hardKey(h)] = true);
   });
 }
@@ -1647,7 +1655,7 @@ var cyc = { open: false, j: null };
 // Whether finished juz are hidden in the revision cycle list, remembered per device.
 var HIDE_KEY = 'hifz-tracker-hidedone', cycHide = false;
 try { cycHide = !!localStorage.getItem(HIDE_KEY); } catch (e) {}
-var hpOpen = false, hpHalf = 0, hallOpen = false, hpVal = ''; // hpVal: the page typed in the hard page box, kept across redraws
+var hpOpen = false, hpHalf = 0, hpLv = 0, hallOpen = false, hpVal = ''; // hpVal: the page typed in the hard page box, kept across redraws
 var pauseAsk = false;
 var oxr = { s: 0, f: '', t: '', open: false, pages: false, j: null, msg: '' };
 // Keep the "Revised other pages?" form open across redraws once it has been opened.
@@ -1822,8 +1830,9 @@ function srHtml(st, logs, sr, d, t, doneR){
   var fc = d > t ? '<p class="wnote">' + tr('Planned so far. New hifdh you learn before then is added, and reviews not done by then move onto this day.') + '</p>' : '';
   return h + '</div>' + fc + (left ? '<p class="wnote">' + tr('Revise them in this order. What you log is ticked off from the top.') + '</p>' : '') + nxt;
 }
+function hardKind(h){ return h.lv === 1 ? tr(h.half ? 'Slightly hard half page' : hardEnd(h) > h.pg ? 'Slightly hard pages' : 'Slightly hard page') : tr(h.half ? 'Hard half page' : hardEnd(h) > h.pg ? 'Hard pages' : 'Hard page'); }
 function hardItem(h, st, extra){
-  return '<li><span>' + esc(hardName(h)) + '<small>' + tr(h.half ? 'Hard half page' : hardEnd(h) > h.pg ? 'Hard pages' : 'Hard page') + ' · ' + tr('extra review {k} of {n}', { k: st + 1, n: hardSteps().length }) + (extra || '') + '</small></span><b>' + hardPart(h) + '</b></li>';
+  return '<li><span>' + esc(hardName(h)) + '<small>' + hardKind(h) + ' · ' + tr('extra review {k} of {n}', { k: st + 1, n: stepsOf(h).length }) + (extra || '') + '</small></span><b>' + hardPart(h) + '</b></li>';
 }
 // Hard-page reviews done per day: { 'YYYY-MM-DD': count }.
 function hardLogOf(P){ return P.hardLog && typeof P.hardLog === 'object' ? P.hardLog : (P.hardLog = {}); }
@@ -2154,13 +2163,13 @@ function hardCard(P, d, t, groups){
   var h = '<section class="card s-hard" aria-labelledby="h-hard"><div class="card-h"><div class="ttl"><h2 id="h-hard">' + tr('Hard pages') + '</h2></div>' +
     '<span class="label">' + (H.length ? qp(H.reduce(function(s, x){ return s + hardSize(x); }, 0)) : '') + '</span></div>';
   h += '<p class="why">' + (H.length ? tr('Each hard page comes back {when}, on top of your normal revision. Tap Still hard to start it again.', { when: hardWhen() })
-    : tr('Found a page hard? Mark it and it comes back {when}, on top of your normal revision.', { when: hardWhen() })) + '</p>';
+    : tr('Found a page hard? Mark it and it comes back {when}, on top of your normal revision.', { when: hardWhen() })) + ' ' + tr('A slightly hard page comes back {when}.', { when: hardWhen(1) }) + '</p>';
   if (due.length){
     var dueSize = due.reduce(function(s, x){ return s + hardSize(x); }, 0);
     h += '<div class="where"><div class="where-h"><span class="label">' + tr('Due today') + '</span><span>' + qp(dueSize) + '</span></div><ul class="hlist">' +
       due.map(function(x){
         var dd = hardDue(x), late = dd < t ? ' · ' + tr('was due {d}', { d: fmtDate(dd, short) }) : '';
-        return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + tr('Extra review {k} of {n}', { k: hardSt(x) + 1, n: hardSteps().length }) + late + '</small></span><b>' + hardPart(x) + '</b></div>' +
+        return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + (x.lv === 1 ? tr('Slightly hard') + ' · ' : '') + tr('Extra review {k} of {n}', { k: hardSt(x) + 1, n: stepsOf(x).length }) + late + '</small></span><b>' + hardPart(x) + '</b></div>' +
           '<div class="hb"><button class="btn sm solid" data-a="hardok" data-k="' + hardKey(x) + '">' + tr('Revised') + '</button><button class="btn sm" data-a="hardagain" data-k="' + hardKey(x) + '">' + tr('Still hard') + '</button></div></li>';
       }).join('') + '</ul></div>';
     if (!P.settings.days[parse(d).getDay()]) h += '<p class="wnote">' + tr('It’s a rest day, so do whatever you can. Anything you can’t do today carries on to tomorrow.') + '</p>';
@@ -2174,14 +2183,14 @@ function hardCard(P, d, t, groups){
   if (rest.length){
     h += '<details class="hall"' + (d !== t || hallOpen ? ' open' : '') + ' data-hall><summary>' + (due.length ? tr('Other hard pages') : tr('All hard pages')) + ' (' + rest.length + ')</summary><ul class="hlist">' +
       rest.map(function(x){
-        return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + tr('Next extra review {d} · {k} of {n}', { d: fmtDate(hardDue(x), short), k: hardSt(x) + 1, n: hardSteps().length }) + '</small></span><b>' + hardPart(x) + '</b>' +
+        return '<li><div class="hl"><span>' + esc(hardName(x)) + '<small>' + (x.lv === 1 ? tr('Slightly hard') + ' · ' : '') + tr('Next extra review {d} · {k} of {n}', { d: fmtDate(hardDue(x), short), k: hardSt(x) + 1, n: stepsOf(x).length }) + '</small></span><b>' + hardPart(x) + '</b>' +
           xBtn('hardrm', 'data-k="' + hardKey(x) + '"', 'hardrm:' + hardKey(x), tr('Take {x} off the hard list', { x: hardPart(x) })) + '</div></li>';
       }).join('') + '</ul></details>';
   }
   if (d > t) h += '<p class="wnote">' + tr('{go} to mark a page as hard.', { go: '<button class="linkb" data-a="today">' + tr('Go to today') + '</button>' }) + '</p>';
   // Any day up to today: a page marked as hard counts from today.
   if (d <= t){
-    var isHard = {}; H.forEach(function(x){ if ((x.half || 0) === hpHalf && !x.to) isHard[x.pg] = true; });
+    var isHard = {}; H.forEach(function(x){ if ((x.half || 0) === hpHalf && !x.to && (x.lv === 1 ? 1 : 0) === hpLv) isHard[x.pg] = true; });
     var pick = groups.filter(function(g){ return g.pages.length; }).map(function(g){
       return '<div class="pgrp"><span class="label">' + g.name + '</span><div class="pchips">' + g.pages.slice(0, 40).map(function(n){
         return '<button type="button" class="chip xs" data-a="hardadd" data-pg="' + n + '" aria-pressed="' + !!isHard[n] + '">' + n + '</button>';
@@ -2190,8 +2199,11 @@ function hardCard(P, d, t, groups){
     var halfChips = '<div class="chips" role="group" aria-label="' + tr('Which part of the page') + '">' + [['0', 'Whole page'], ['1', 'First half'], ['2', 'Second half']].map(function(c){
       return '<button type="button" class="chip xs" data-a="hardhalf" data-half="' + c[0] + '" aria-pressed="' + (hpHalf === Number(c[0])) + '">' + tr(c[1]) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="hadd"><label for="hardPg">' + tr('Mark a page as hard') + '</label>' + halfChips + '<div class="hrow"><input class="inp" id="hardPg" type="text" inputmode="text" autocomplete="off" placeholder="' + tr('Page, or pages like 30-35') + '" aria-describedby="hardPgHint" value="' + esc(hpVal) + '">' +
-      '<button class="btn sm hardb" data-a="hardadd">' + tr('Mark as hard') + '</button></div>' +
+    var lvChips = '<div class="chips" role="group" aria-label="' + tr('How hard') + '">' + [['0', 'Hard'], ['1', 'Slightly hard']].map(function(c){
+      return '<button type="button" class="chip xs" data-a="hardlv" data-lv="' + c[0] + '" aria-pressed="' + (hpLv === Number(c[0])) + '">' + tr(c[1]) + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="hadd"><label for="hardPg">' + tr(hpLv ? 'Mark a page as slightly hard' : 'Mark a page as hard') + '</label>' + lvChips + halfChips + '<div class="hrow"><input class="inp" id="hardPg" type="text" inputmode="text" autocomplete="off" placeholder="' + tr('Page, or pages like 30-35') + '" aria-describedby="hardPgHint" value="' + esc(hpVal) + '">' +
+      '<button class="btn sm hardb" data-a="hardadd">' + tr(hpLv ? 'Mark as slightly hard' : 'Mark as hard') + '</button></div>' +
       '<small class="hint" id="hardPgHint">' + tr('Type one page, or a range such as 30-45. A range is kept in batches of up to 5 pages.') + '</small>' +
       (pick ? '<details class="hall"' + (hpOpen ? ' open' : '') + ' data-hp><summary>' + tr('Or pick one of today’s pages') + '</summary>' + pick + '</details>' : '') + '</div>';
   }
@@ -2639,6 +2651,7 @@ function validate(f){
   if (!(f.cycleDays >= 1 && f.cycleDays <= 365)) e.push(tr('Revision cycle must be between 1 and 365 days.'));
   var sp = srParse(f.srText != null ? f.srText : (f.srSteps || []).join(',')); if (sp.err) e.push(sp.err);
   if (f.hardText != null){ var hp = hardParse(f.hardText); if (hp.err) e.push(hp.err); }
+  if (f.slightText != null){ var sp2 = hardParse(f.slightText); if (sp2.err) e.push(sp2.err); }
   if (!(Number.isInteger(f.srDaily) && f.srDaily >= 0 && f.srDaily <= 90)) e.push(tr('Every-day revision must be a whole number of days from 0 to 90.'));
   if (activeCount(f.days) < 1) e.push(tr('Choose at least one study day.'));
   return e;
@@ -2682,7 +2695,7 @@ var setupStep = 0;
 var SETUP_STEPS = ['Mushaf', 'Name', 'Memorised', 'Start', 'Goal', 'Revision', 'Study days', 'Teacher'].map(function(n){ return tr(n); });
 var GOAL_JUZ = [1, 2, 3, 5, 10];
 function viewSettings(){
-  if (!draft){ draft = clone(cur().settings); draft.name = cur().name; draft.srText = srSteps(draft).join(', '); draft.hardText = hardSteps(draft).join(', '); }
+  if (!draft){ draft = clone(cur().settings); draft.name = cur().name; draft.srText = srSteps(draft).join(', '); draft.hardText = hardSteps(draft).join(', '); draft.slightText = slightSteps(draft).join(', '); }
   var f = draft, first = !cur().settings.setupDone, full = isHafidh(f, cur().logs);
   var noNew = noNewRev(f, cur().logs);
   var ws = Number.isInteger(f.weekStart) ? f.weekStart : 1, dayNames = IS_AR ? [0, 1, 2, 3, 4, 5, 6].map(function(i){ return fmtDate(iso(addDays(parse('2023-01-01'), i)), { weekday: 'long' }); }) : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2765,7 +2778,8 @@ function viewSettings(){
     (noNew ? '' : '<div class="field"><span class="lab">' + tr('New revision') + '</span><small class="hint">' + tr('What you memorise each week is revised every day that week. From the start of the next week it is revised every day for a set number of days. Then it comes back on a schedule, with longer gaps each time, then joins the older revision cycle. Missed reviews carry over.') + '</small></div>' +
     '<div class="field"><label for="f-daily">' + tr('Then every day for (days)') + '</label><input class="inp" id="f-daily" type="number" inputmode="numeric" min="0" max="90" step="1" value="' + val(f.srDaily) + '"><small class="hint">' + tr('Counted from the start of the next week. 21 days is 3 weeks. Use 0 to stop after the week it was learned.') + '</small></div>' +
     '<div class="field"><label for="f-steps">' + tr('Then review after (days)') + '</label><input class="inp" id="f-steps" type="text" inputmode="numeric" autocomplete="off" value="' + esc(f.srText) + '"><small class="hint">' + tr('Counted from the end of the every-day days, separated by commas, for example 3, 7, 10, 14, 21. Leave it empty to go straight into the older revision cycle.') + '</small></div>') +
-    '<div class="field"><label for="f-hard">' + tr('Hard pages come back after (days)') + '</label><input class="inp" id="f-hard" type="text" inputmode="numeric" autocomplete="off" value="' + esc(f.hardText) + '"><small class="hint">' + tr('Days between each extra review, separated by commas. The usual is 1, 3, 7: the next day, then 3 days later, then 7 days later.') + '</small></div></section>',
+    '<div class="field"><label for="f-hard">' + tr('Hard pages come back after (days)') + '</label><input class="inp" id="f-hard" type="text" inputmode="numeric" autocomplete="off" value="' + esc(f.hardText) + '"><small class="hint">' + tr('Days between each extra review, separated by commas. The usual is 1, 3, 7: the next day, then 3 days later, then 7 days later.') + '</small></div>' +
+    '<div class="field"><label for="f-slight">' + tr('Slightly hard pages come back after (days)') + '</label><input class="inp" id="f-slight" type="text" inputmode="numeric" autocomplete="off" value="' + esc(f.slightText) + '"><small class="hint">' + tr('The usual is 7: once, a week later. You can add more, for example 7, 14.') + '</small></div></section>',
 
     '<section class="card"><h2 class="h">' + tr('Study days') + '</h2>' +
     '<div class="field"><span class="lab" id="lab-days">' + tr('Days you study') + '</span><div class="chips" role="group" aria-labelledby="lab-days">' + chips + '</div><small class="hint">' + tr('Daily amounts are spread over these days only.') + '</small></div></section>'];
@@ -3010,7 +3024,8 @@ function draftDirty(){
   if (String(f.name || '').trim() !== P.name) return true;
   if (String(f.srText || '').replace(/\s+/g, '') !== srSteps(P.settings).join(',')) return true;
   if (f.hardText != null && (hardParse(f.hardText).steps || []).join(',') !== hardSteps(P.settings).join(',')) return true;
-  delete f.name; delete f.srText; delete f.hardText; delete f._wTouched;
+  if (f.slightText != null && (hardParse(f.slightText).steps || []).join(',') !== slightSteps(P.settings).join(',')) return true;
+  delete f.name; delete f.srText; delete f.hardText; delete f.slightText; delete f._wTouched;
   return JSON.stringify(f) !== JSON.stringify(P.settings);
 }
 function leaveSettingsOk(){
@@ -3298,8 +3313,9 @@ document.addEventListener('click', function(e){
       for (var q = rg[0]; q <= rg[1]; q += step){
         var nw = { pg: q, half: hpHalf, m: todayIso(), st: 0, last: null }, end = Math.min(rg[1], q + step - 1);
         if (end > q) nw.to = end;
+        if (hpLv) nw.lv = 1;
         var e1 = hardByKey(H, hardKey(nw));
-        if (e1){ e1.st = 0; e1.m = todayIso(); e1.last = null; }      // marking again starts its extra reviews over
+        if (e1){ e1.st = 0; e1.m = todayIso(); e1.last = null; if (hpLv) e1.lv = 1; else delete e1.lv; }      // marking again starts its extra reviews over
         else H.push(nw);
       }
       hpVal = ''; touch(); render(); return;
@@ -3307,13 +3323,14 @@ document.addEventListener('click', function(e){
     var pg = Number(t.dataset.pg);
     if (!(pg >= 1 && pg <= PAGES)) return;
     var ex = H.filter(function(x){ return x.pg === pg && (x.half || 0) === hpHalf && !x.to; })[0];
-    if (ex && t.dataset.pg){ H.splice(H.indexOf(ex), 1); }            // tapping a marked page chip again unmarks it
-    else if (ex){ ex.st = 0; ex.m = todayIso(); ex.last = null; }     // marking again starts its extra reviews over
-    else H.push({ pg: pg, half: hpHalf, m: todayIso(), st: 0, last: null });
+    if (ex && t.dataset.pg && (ex.lv === 1 ? 1 : 0) === hpLv){ H.splice(H.indexOf(ex), 1); }  // tapping a marked page chip again unmarks it
+    else if (ex){ ex.st = 0; ex.m = todayIso(); ex.last = null; if (hpLv) ex.lv = 1; else delete ex.lv; }  // marking again starts its extra reviews over, at the level chosen now
+    else { var nh = { pg: pg, half: hpHalf, m: todayIso(), st: 0, last: null }; if (hpLv) nh.lv = 1; H.push(nh); }
     if (!t.dataset.pg) hpVal = '';
     touch(); render();
   }
   else if (a === 'hardhalf'){ hpHalf = Number(t.dataset.half) || 0; render(); }
+  else if (a === 'hardlv'){ hpLv = Number(t.dataset.lv) === 1 ? 1 : 0; render(); }
   else if (a === 'hardrev'){ cur().settings.hardRev = !!t.checked; touch(); render(); }
   else if (a === 'hardok' || a === 'hardagain' || a === 'hardrm'){
     var H2 = hardOf(cur()), pg2 = Number(t.dataset.pg), hf2 = Number(t.dataset.half) || 0, hx = t.dataset.k ? hardByKey(H2, t.dataset.k) : H2.filter(function(x){ return x.pg === pg2 && (x.half || 0) === hf2 && !x.to; })[0];
@@ -3326,7 +3343,7 @@ document.addEventListener('click', function(e){
       Lh.ox = unionIv(Array.isArray(Lh.ox) ? normIv(Lh.ox) : [], [hardIv(hx)]);
     }
     if (a === 'hardagain'){ hx.st = 0; hx.m = todayIso(); hx.last = null; }
-    else if (a === 'hardok'){ hx.st = hardSt(hx) + 1; hx.last = todayIso(); if (hx.st >= hardSteps().length) H2.splice(H2.indexOf(hx), 1); }
+    else if (a === 'hardok'){ hx.st = hardSt(hx) + 1; hx.last = todayIso(); if (hx.st >= stepsOf(hx).length) H2.splice(H2.indexOf(hx), 1); }
     touch(); render();
   }
   else if (a === 'updays'){ upDays = [3, 7, 14].indexOf(Number(t.dataset.n)) >= 0 ? Number(t.dataset.n) : 3; render(); }
@@ -3345,6 +3362,7 @@ document.addEventListener('click', function(e){
     f.hardRev = cur().settings.hardRev === true; f.pauses = clone(pausesOf(cur().settings)); f.breaks = clone(breaksOf(cur().settings)); f.ramadan = clone(cur().settings.ramadan || null);
     var spp = srParse(f.srText); if (spp.steps) f.srSteps = spp.steps; delete f.srText;
     var hpp = hardParse(f.hardText); if (f.hardText != null && hpp.steps) f.hardSteps = hpp.steps; delete f.hardText;
+    var spp2 = hardParse(f.slightText); if (f.slightText != null && spp2.steps) f.slightSteps = spp2.steps; delete f.slightText;
     if (isHafidh(f, cur().logs)) f.goalPages = PAGES;
     f.base = normIv(f.base); f.startPages = Math.round(measure(f.base) * 100) / 100; f.goalPages = Math.round(f.goalPages);
     f.cycleDays = Math.round(f.cycleDays);
@@ -3389,7 +3407,7 @@ document.addEventListener('click', function(e){
 
 var FIELDS = {
   'f-name': ['name', function(v){ return v; }], 'f-goal': ['goalPages', parseFloat], 'f-date': ['goalDate', function(v){ return v; }],
-  'f-weekly': ['weeklyAmount', parseFloat], 'f-cycle': ['cycleDays', parseFloat], 'f-steps': ['srText', function(v){ return v; }], 'f-hard': ['hardText', function(v){ return v; }], 'f-daily': ['srDaily', parseFloat]
+  'f-weekly': ['weeklyAmount', parseFloat], 'f-cycle': ['cycleDays', parseFloat], 'f-steps': ['srText', function(v){ return v; }], 'f-hard': ['hardText', function(v){ return v; }], 'f-slight': ['slightText', function(v){ return v; }], 'f-daily': ['srDaily', parseFloat]
 };
 document.addEventListener('input', function(e){
   var id = e.target.id, m = FIELDS[id];

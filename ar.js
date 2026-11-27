@@ -657,5 +657,16 @@ window.HH_AR = {
 "New: prepare revision for your teacher.": "جديد: تحضير المراجعة للمعلم.",
 "If you revise pages for a class, Hifdh Helper can share them out over the days before it, and tick them off in Revision as you go.": "إن كنت تراجع صفحات لدرس، يوزعها مساعد الحفظ على الأيام التي قبله، ويسجّلها في المراجعة كلما أنجزتها.",
 "Set it up": "فعّله",
-"No thanks": "لا، شكرًا"
+"No thanks": "لا، شكرًا",
+"Slightly hard": "صعبة قليلًا",
+"Slightly hard page": "صفحة صعبة قليلًا",
+"Slightly hard pages": "صفحات صعبة قليلًا",
+"Slightly hard half page": "نصف صفحة صعب قليلًا",
+"How hard": "مدى الصعوبة",
+"Hard": "صعبة",
+"A slightly hard page comes back {when}.": "وتعود الصفحة الصعبة قليلًا {when}.",
+"Mark a page as slightly hard": "علّم صفحة بأنها صعبة قليلًا",
+"Mark as slightly hard": "علّمها صعبة قليلًا",
+"Slightly hard pages come back after (days)": "تعود الصفحات الصعبة قليلًا بعد (أيام)",
+"The usual is 7: once, a week later. You can add more, for example 7, 14.": "المعتاد 7: مرة واحدة بعد أسبوع. ويمكنك إضافة أكثر، مثل 7, 14."
 };
