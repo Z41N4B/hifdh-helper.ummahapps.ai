@@ -1,6 +1,6 @@
 # Hifdh Helper
 
-> Hifdh Helper (https://hifdh-helper.ummahapps.ai/) is a free web app to help you memorise the Qur’an (hifdh or hifz), and to revise different parts of it while tracking your progress. You enter what you have already memorised and your goal, and it works out what to do on each study day: new hifdh, new revision and older revision, with the exact surahs, pages and lines in the 604-page Madinah mushaf (15 lines), the 610-page 15-line Indo-Pak mushaf or the 847-page 13-line Indo-Pak mushaf. No account is needed; data stays in the browser on the user's device. Made by UmmahApps (https://ummahapps.ai/).
+> Hifdh Helper (https://hifdh-helper.ummahapps.ai/) is a free web app to help you memorise the Qur’an (hifdh or hifz), and to revise different parts of it while tracking your progress. You enter what you have already memorised and your goal, and it works out what to do on each study day: new hifdh, new revision and older revision, with the exact surahs, pages and lines in the 604-page Madinah mushaf (15 lines), the 610-page 15-line Indo-Pak mushaf or the 847-page 13-line Indo-Pak mushaf. No account is needed; data stays in the browser on the user's device, and can be saved to a backup file. Made by UmmahApps (https://ummahapps.ai/).
 
 ## What it does
 
@@ -24,6 +24,8 @@
 - About and FAQs have their own About tab.
 - Listening: a daily tick for listening to your new hifdh, with a week of dots and a streak, like daily reading.
 - Preparing revision for your teacher (optional, off until turned on in Settings or in the last step of first-time setup; people already using the app see a one-time note about it on Today): choose the class days of the week (one or more) and when to prepare: spread over the days until the class, over the 3 days before, the day before or on the class day. On each class day, Today asks for the pages or surahs for the next class (a surah chosen by name is just that surah, to the line). Each day then shows the surahs to prepare, shared out at page or surah ends. Ticking a surah marks it revised on the Revision card that day, and anything revised on the Revision card is ticked here too. Pages not done carry over to the next day. With more than one class a week, each class day asks for the pages for the next class.
+- Notes: a notes box at the bottom of the Today page, one for each person, saved as you type.
+- Back up and restore: in Settings, download a backup file of everyone's plans, logs and notes on the device, and restore it later or on a new phone or browser. Nothing is uploaded.
 - Sections that are done for the day fold down to one line and can be opened again. Each person can move the sections on the Today page up or down in Settings.
 - Sick, travelling or on your period can be turned on and off with one tap on the Today page, and the period option can be hidden.
 - Setting up: the first time, Settings goes one step at a time (mushaf, name, what you have already memorised, where to start, goal, revision, study days). The goal shows how much is memorised so far, with quick buttons to add 1, 2, 3, 5 or 10 juz to it, or to aim for the whole Qur’an, and the pace starts at 1 page a week.

@@ -4,4 +4,4 @@ A free Qur’an memorisation (hifdh) tracker and planner: daily targets for new 
 
 Live at https://hifdh-helper.ummahapps.ai/
 
-A static site with no build step. Plans and logs are saved in the browser on each device.
+A static site with no build step. Plans, logs and notes are saved in the browser on each device, and can be downloaded as a backup file and restored in Settings. There is also a notes box at the bottom of the Today page.

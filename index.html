@@ -157,7 +157,7 @@
         {
           "@type": "Question",
           "name": "Is it free, and where is my data stored?",
-          "acceptedAnswer": { "@type": "Answer", "text": "It is free and needs no account. Your plan and logs are saved in your browser on your own device." }
+          "acceptedAnswer": { "@type": "Answer", "text": "It is free and needs no account. Your plan, logs and notes are saved in your browser on your own device. To keep them safe, or to move to a new phone, download a backup file in Settings and restore it on the new device." }
         }
       ]
     }
@@ -544,6 +544,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
 /* settings */
 .field{display:flex; flex-direction:column; gap:6px}
 .field>label,.field>.lab{font-weight:600}
+textarea.inp{font-variant-numeric:normal; line-height:1.5; resize:vertical; min-height:110px; display:block}
 .inp{font:500 16px var(--f-body); padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); width:100%; min-width:0; font-variant-numeric:tabular-nums}
 .hint{color:var(--muted); font-size:13px}
 .chips{display:flex; flex-wrap:wrap; gap:6px}
@@ -664,7 +665,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
       <div><h3>Can I memorise from the end of the Qur’an, such as Juz Amma?</h3><p>Yes. Mark what you have already memorised, then choose to go backwards. New hifdh then goes surah by surah towards Al-Fatihah, learning each surah from its first page, and skips anything already known.</p></div>
       <div><h3>Can I track more than one person?</h3><p>Yes. Add a person for each child or student. Each person has their own goal, schedule, logs and colour theme.</p></div>
       <div><h3>Which mushaf does it use?</h3><p>The 604-page Madinah mushaf with 15 lines to a page, the 610-page 15-line Indo-Pak mushaf, or the 847-page 13-line Indo-Pak mushaf. Choose it at the top of Settings; each person can have their own, and all pages, lines, surahs and juz follow it.</p></div>
-      <div><h3>Is it free, and where is my data stored?</h3><p>It is free and needs no account. Your plan and logs are saved in your browser on your own device.</p></div>
+      <div><h3>Is it free, and where is my data stored?</h3><p>It is free and needs no account. Your plan, logs and notes are saved in your browser on your own device. To keep them safe, or to move to a new phone, download a backup file in Settings and restore it on the new device.</p></div>
     </div>
   </section>
   </div>
@@ -714,7 +715,7 @@ button.rv:not(.ok):not(.part){border-style:dashed; color:var(--ink)}
       <div><h3>هل أستطيع الحفظ من آخر القرآن، مثل جزء عمّ؟</h3><p>نعم. سجّل ما حفظته، ثم اختر الحفظ بالعكس. عندها تحفظ سورةً سورةً نحو الفاتحة، كل سورة من أولها، ويُتخطّى ما حفظته من قبل.</p></div>
       <div><h3>هل أستطيع متابعة أكثر من شخص؟</h3><p>نعم. أضف شخصًا لكل طفل أو طالب، ولكل شخص هدفه وجدوله وسجلاته ولونه.</p></div>
       <div><h3>أي مصحف يستخدم؟</h3><p>مصحف المدينة (604 صفحات، 15 سطرًا في الصفحة)، أو المصحف الهندي الباكستاني (15 سطرًا، 610 صفحات)، أو (13 سطرًا، 847 صفحة). اختره في أعلى الإعدادات؛ ولكل شخص مصحفه.</p></div>
-      <div><h3>هل هو مجاني، وأين تُحفظ بياناتي؟</h3><p>مجاني ولا يحتاج إلى حساب. تُحفظ خطتك وسجلاتك في متصفحك على جهازك.</p></div>
+      <div><h3>هل هو مجاني، وأين تُحفظ بياناتي؟</h3><p>مجاني ولا يحتاج إلى حساب. تُحفظ خطتك وسجلاتك وملاحظاتك في متصفحك على جهازك. ولحفظها في مكان آمن، أو للانتقال إلى هاتف جديد، نزّل ملف نسخة احتياطية من الإعدادات واستعده على الجهاز الجديد.</p></div>
     </div>
   </section>
 </template>
@@ -751,6 +752,7 @@ window.hhMissing = function(){ return Object.keys(trMissing); };
 // Forms: singular, plural, after 11 to 99, one, two (subject), two (after a preposition or as object).
 var AR_UNITS = { page: ['صفحة', 'صفحات', 'صفحة', 'صفحة واحدة', 'صفحتان', 'صفحتين'],
   line: ['سطر', 'أسطر', 'سطرًا', 'سطر واحد', 'سطران', 'سطرين'], day: ['يوم', 'أيام', 'يومًا', 'يوم واحد', 'يومان', 'يومين'],
+  person: ['شخص', 'أشخاص', 'شخصًا', 'شخص واحد', 'شخصان', 'شخصين'], people: ['شخص', 'أشخاص', 'شخصًا', 'شخص واحد', 'شخصان', 'شخصين'],
   week: ['أسبوع', 'أسابيع', 'أسبوعًا', 'أسبوع واحد', 'أسبوعان', 'أسبوعين'], surah: ['سورة', 'سور', 'سورة', 'سورة واحدة', 'سورتان', 'سورتين'],
   cycle: ['دورة', 'دورات', 'دورة', 'دورة واحدة', 'دورتان', 'دورتين'], reading: ['ختمة', 'ختمات', 'ختمة', 'ختمة واحدة', 'ختمتان', 'ختمتين'], juz: ['جزء', 'أجزاء', 'جزءًا', 'جزء واحد', 'جزآن', 'جزأين'] };
 function plu(n, en){
@@ -1476,6 +1478,9 @@ function previewCalc(f, todayIso){
 // </calc>
 
 var KEY = 'hifz-tracker-v1';
+var NOTES_MAX = 20000;
+// When a backup file was last saved on this device (not synced).
+var BACKUP_KEY = 'hifz-tracker-lastbackup';
 var todayIso = function(){ return iso(new Date()); };
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function defaults(){
@@ -1486,7 +1491,7 @@ function defaults(){
 var TINTS = ['Sage', 'Rose', 'Sky', 'Lavender', 'Peach', 'Aqua', 'Sunshine', 'Bubblegum', 'Ocean', 'Lime', 'Midnight', 'Plum', 'Daisy'].map(function(n){ return tr(n); });
 function newPerson(name, tint){
   var s = defaults(); s.startPages = 0; s.base = []; s.next = { x: 0, dir: 1 };
-  return { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, tint: tint, settings: s, logs: {}, hard: [], reads: {}, hardLog: {}, rlog: {} };
+  return { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, tint: tint, settings: s, logs: {}, hard: [], reads: {}, hardLog: {}, rlog: {}, notes: '' };
 }
 function nextTint(from, to){
   for (var t = from; t < to; t++){ if (!S.people.some(function(p){ return p.tint === t; })) return t; }
@@ -1544,7 +1549,9 @@ function normPerson(p, i){
   s.startPages = Math.round(measure(s.base) * 100) / 100;
   return { id: (p && p.id) || ('p' + i), name: (p && p.name) || 'Me', settings: s,
            tint: (p && Number.isInteger(p.tint) && p.tint >= 0 && p.tint < TINTS.length) ? p.tint : (i % 6),
-           logs: logs, hard: normHard(p && p.hard), reads: normReads(p && p.reads), listens: normReads(p && p.listens), prep: normPrep(p && p.prep), hardLog: normCounts(p && p.hardLog), rlog: normPagesLog(p && p.rlog) };
+           logs: logs, hard: normHard(p && p.hard), reads: normReads(p && p.reads), listens: normReads(p && p.listens), prep: normPrep(p && p.prep), hardLog: normCounts(p && p.hardLog), rlog: normPagesLog(p && p.rlog),
+           // Free notes at the foot of the Today page, one set per person.
+           notes: p && typeof p.notes === 'string' ? p.notes.slice(0, NOTES_MAX) : '' };
 }
 // Days ticked for reading pages not yet memorised: { 'YYYY-MM-DD': true }.
 function normCounts(o){
@@ -1701,7 +1708,7 @@ function flush(){
 function adopt(r){
   cycVer++; S = normalize(r); persistLocal();
   var a = document.activeElement;
-  if (!(a && a.tagName === 'INPUT')) render();
+  if (!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) render();
 }
 function connect(){
   if (!window.claude || !window.claude.use){ setSync('local'); return; }
@@ -2557,7 +2564,11 @@ function viewToday(){
   var weekCard = '<section class="card" aria-label="' + tr('This week') + '"><div class="row-h"><h2 class="h">' + tr('This week') + '</h2><span class="label">' +
     fmtDate(wd[0], { day: 'numeric', month: 'short' }) + ' – ' + fmtDate(wd[6], { day: 'numeric', month: 'short' }) + '</span></div>' + rows + '</section>';
 
-  return '<div class="tdwrap' + (st.hideWhy ? ' noexp' : '') + '">' + banner + head + '<div class="wk">' + strip + '</div>' + ayah + hero + (d === t ? breakStrip(st) : '') + cards + weekCard + '</div>' +
+  // Notes: one free text box per person, kept until they change it, the same on every day.
+  var notesCard = '<section class="card" id="notesCard"><h2 class="h"><label for="notesBox">' + tr('Notes') + '</label></h2>' +
+    '<textarea class="inp" id="notesBox" dir="auto" rows="5" maxlength="' + NOTES_MAX + '" placeholder="' + tr('Anything you want to remember, such as what your teacher said or mistakes to watch for.') + '">' + esc(P.notes || '') + '</textarea>' +
+    '<p class="wnote">' + tr('Saved as you type. These notes are for {name} only.', { name: esc(pname(P)) }) + '</p></section>';
+  return '<div class="tdwrap' + (st.hideWhy ? ' noexp' : '') + '">' + banner + head + '<div class="wk">' + strip + '</div>' + ayah + hero + (d === t ? breakStrip(st) : '') + cards + weekCard + notesCard + '</div>' +
     '<p class="todayfoot"><button type="button" class="linkb" data-a="hidewhy">' + (st.hideWhy ? tr('Show explanations') : tr('Hide explanations')) + '</button></p>';
 }
 
@@ -2792,15 +2803,61 @@ function viewSettings(){
     return '<p class="stepof">' + tr('Step {k} of {n}', { k: sN + 1, n: parts.length }) + '</p>' + parts[sN] + (lastStep ? finish : '') +
       '<div class="stepnav">' + (sN > 0 ? '<button class="btn" data-a="step" data-d="-1">' + tr('Back') + '</button>' : '<span></span>') +
       (lastStep ? '<button class="btn solid" id="saveBtn" data-a="save">' + tr('Save and start') + '</button>' : '<button class="btn solid" data-a="step" data-d="1">' + tr('Next') + '</button>') + '</div>' +
-      (lastStep && S.people.length > 1 ? removeCard() : '');
+      (lastStep && S.people.length > 1 ? removeCard() : '') +
+      // Moving from another phone or browser: restore a backup instead of setting up again.
+      (sN === 0 && S.people.length === 1 && !cur().settings.setupDone ? backupCard(true) : '');
   }
   return parts.join('') + finish +
     '<button class="btn solid wide" id="saveBtn" data-a="save">' + tr('Save changes') + '</button>' +
     '<h2 class="sect">' + tr('Changes straight away') + '</h2><p class="muted sectp">' + tr('Everything below takes effect as soon as you tap it, without Save.') + '</p>' +
-    breakCard(cur().settings) + orderCard(cur().settings) + prepSetCard(cur().settings) + ramadanSetCard(cur().settings) +
+    breakCard(cur().settings) + orderCard(cur().settings) + prepSetCard(cur().settings) + ramadanSetCard(cur().settings) + backupCard() +
     '<section class="card"><h2 class="h">' + tr('Logs') + '</h2><p class="muted">' + tr(full ? 'Clearing removes every day logged for {name}. What you have already memorised stays as set.' : 'Clearing removes every day logged for {name}, including the pages those days added. What you have already memorised and where your new hifdh starts from stay as set.', { name: esc(pname(cur())) }) + '</p>' +
     '<button class="btn wide" data-a="reset">' + (resetArmed ? tr('Tap again to erase all logs') : tr('Clear all logs')) + '</button></section>' +
     removeCard() + (full ? '' : pauseCard(cur().settings));
+}
+// Back up and restore: everyone's plans, logs and notes on this device, as a file the person keeps. Nothing is uploaded.
+var restoreData = null, restoreErr = '';
+function lastBackup(){ try { return localStorage.getItem(BACKUP_KEY) || ''; } catch (e) { return ''; } }
+function backupCard(setup){
+  var lb = lastBackup(), h = '<section class="card" id="backupCard"><h2 class="h">' + (setup ? tr('Moving from another phone?') : tr('Back up and restore')) + '</h2>' +
+    (setup ? '<p class="muted">' + tr('If you made a backup file on your old phone or browser, restore it here instead of setting up again.') + '</p>' :
+    '<p class="muted">' + tr('Your progress is saved only in this browser. Download a backup file now and then, and keep it somewhere safe, such as your email or a cloud drive. You can use it to move to a new phone or browser.') + '</p>' +
+    '<p class="wnote">' + (/^\d{4}-\d\d-\d\d$/.test(lb) ? tr('Last backup on this device: {d}.', { d: fmtDate(lb, { day: 'numeric', month: 'long', year: 'numeric' }) }) : tr('No backup made on this device yet.')) + '</p>' +
+    '<button class="btn wide" data-a="backup">' + tr('Download a backup') + '</button>');
+  if (restoreData){
+    var n = restoreData.people.length, when = restoreData.saved ? fmtDate(restoreData.saved, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    h += '<div class="note" style="margin-top:12px"><span>' + (when ? tr('This backup is from {d}, with {n} {u}.', { d: when, n: n, u: plu(n, n === 1 ? 'person' : 'people') }) : tr('This backup has {n} {u}.', { n: n, u: plu(n, n === 1 ? 'person' : 'people') })) + ' ' +
+      tr('Restoring replaces everything on this device with it.') + '</span></div>' +
+      '<div class="btns2" style="display:flex; gap:8px; margin-top:8px"><button class="btn solid" style="flex:1" data-a="restoreyes">' + tr('Restore this backup') + '</button><button class="btn" style="flex:1" data-a="restoreno">' + tr('Cancel') + '</button></div>';
+  } else {
+    h += '<label class="btn wide" style="display:flex; align-items:center; justify-content:center; margin-top:8px" for="restoreFile">' + tr('Restore from a backup file') + '</label>' +
+      '<input type="file" id="restoreFile" accept=".json,application/json" style="position:absolute; width:1px; height:1px; opacity:0">' +
+      (restoreErr ? '<p class="hint err" role="alert">' + restoreErr + '</p>' : '');
+  }
+  return h + '</section>';
+}
+function downloadBackup(){
+  var t = todayIso(), data = { app: 'hifdh-helper', saved: t, state: clone(S) };
+  var blob = new Blob([JSON.stringify(data)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'hifdh-helper-backup-' + t + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  try { localStorage.setItem(BACKUP_KEY, t); } catch (e) {}
+}
+// A chosen file is checked first; nothing changes until the person confirms.
+function readBackup(file){
+  restoreData = null; restoreErr = '';
+  if (!file){ render(); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    try {
+      var d = JSON.parse(fr.result), st = d && d.app === 'hifdh-helper' ? d.state : d;
+      if (!st || !Array.isArray(st.people) || !st.people.length || !st.people.every(function(p){ return p && typeof p === 'object' && p.settings; })) throw 0;
+      restoreData = { saved: d && /^\d{4}-\d\d-\d\d$/.test(d.saved || '') ? d.saved : '', people: st.people, state: st };
+    } catch (e) { restoreErr = tr('That file is not a Hifdh Helper backup.'); }
+    render(); var bc = $('#backupCard'); if (bc) bc.scrollIntoView({ block: 'nearest' });
+  };
+  fr.onerror = function(){ restoreErr = tr('That file could not be read.'); render(); };
+  fr.readAsText(file);
 }
 function removeCard(){
   return '<section class="card"><h2 class="h">' + tr('Remove person') + '</h2><p class="muted">' + (S.people.length < 2 ? tr('Keep at least one person. Add someone else first if you want to remove this one.') : tr('Deletes {name} and all of their logs. This cannot be undone.', { name: esc(pname(cur())) })) + '</p>' +
@@ -3399,6 +3456,13 @@ document.addEventListener('click', function(e){
       activeId = S.people[0].id; saveActive(); removeArmed = false; draft = null; setupStep = 0; touch(); goTab('today');
     }
   }
+  else if (a === 'backup'){ downloadBackup(); render(); }
+  else if (a === 'restoreno'){ restoreData = null; restoreErr = ''; render(); }
+  else if (a === 'restoreyes'){
+    if (!restoreData) return;
+    cycVer++; S = normalize(restoreData.state); S.updatedAt = Date.now(); restoreData = null; restoreErr = '';
+    activeId = S.people[0].id; saveActive(); draft = null; touch(); viewDate = todayIso(); goTab('today');
+  }
   else if (a === 'reset'){
     if (!resetArmed){ resetArmed = true; render(); }
     else { cur().logs = {}; cur().hard = []; cur().reads = {}; cur().listens = {}; cur().prep = []; cur().hardLog = {}; cur().rlog = {}; resetArmed = false; touch(); render(); }
@@ -3409,8 +3473,10 @@ var FIELDS = {
   'f-name': ['name', function(v){ return v; }], 'f-goal': ['goalPages', parseFloat], 'f-date': ['goalDate', function(v){ return v; }],
   'f-weekly': ['weeklyAmount', parseFloat], 'f-cycle': ['cycleDays', parseFloat], 'f-steps': ['srText', function(v){ return v; }], 'f-hard': ['hardText', function(v){ return v; }], 'f-slight': ['slightText', function(v){ return v; }], 'f-daily': ['srDaily', parseFloat]
 };
+var notesTimer = null;
 document.addEventListener('input', function(e){
   var id = e.target.id, m = FIELDS[id];
+  if (id === 'notesBox'){ cur().notes = e.target.value.slice(0, NOTES_MAX); clearTimeout(notesTimer); notesTimer = setTimeout(touch, 400); return; }
   if (id === 'hardPg') hpVal = e.target.value;
   if (e.target.classList && e.target.classList.contains('num')){
     if (typing) clearTimeout(typing.timer);
@@ -3434,6 +3500,7 @@ document.addEventListener('input', function(e){
 });
 document.addEventListener('change', function(e){
   var id = e.target.id;
+  if (id === 'restoreFile'){ readBackup(e.target.files && e.target.files[0]); return; }
   if (e.target.classList && e.target.classList.contains('num')){ if (typing && typing.el === e.target){ clearTimeout(typing.timer); typing = null; } var ev = parseFloat(e.target.value) || 0; if (e.target.dataset.u === 'lines') ev = Math.round(ev) / LINES; setLog(e.target.dataset.k, ev, pressing); return; }
   if (id === 'ram-done'){ setRam(parseFloat(e.target.value) || 0, pressing); return; }
   if (/^pr-(fs|fp|ts|tp)$/.test(id)){

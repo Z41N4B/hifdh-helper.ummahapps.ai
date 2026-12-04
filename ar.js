@@ -668,5 +668,22 @@ window.HH_AR = {
 "Mark a page as slightly hard": "علّم صفحة بأنها صعبة قليلًا",
 "Mark as slightly hard": "علّمها صعبة قليلًا",
 "Slightly hard pages come back after (days)": "تعود الصفحات الصعبة قليلًا بعد (أيام)",
-"The usual is 7: once, a week later. You can add more, for example 7, 14.": "المعتاد 7: مرة واحدة بعد أسبوع. ويمكنك إضافة أكثر، مثل 7, 14."
+"The usual is 7: once, a week later. You can add more, for example 7, 14.": "المعتاد 7: مرة واحدة بعد أسبوع. ويمكنك إضافة أكثر، مثل 7, 14.",
+"Notes": "ملاحظات",
+"Anything you want to remember, such as what your teacher said or mistakes to watch for.": "أي شيء تريد أن تتذكره، مثل ما قاله شيخك أو الأخطاء التي تنتبه لها.",
+"Saved as you type. These notes are for {name} only.": "تُحفظ أثناء الكتابة. هذه الملاحظات خاصة بـ{name}.",
+"Back up and restore": "النسخ الاحتياطي والاستعادة",
+"Your progress is saved only in this browser. Download a backup file now and then, and keep it somewhere safe, such as your email or a cloud drive. You can use it to move to a new phone or browser.": "تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف نسخة احتياطية من حين لآخر، واحفظه في مكان آمن، مثل بريدك الإلكتروني أو تخزين سحابي. ويمكنك استعماله للانتقال إلى هاتف أو متصفح جديد.",
+"Last backup on this device: {d}.": "آخر نسخة احتياطية على هذا الجهاز: {d}.",
+"No backup made on this device yet.": "لم تُنشأ نسخة احتياطية على هذا الجهاز بعد.",
+"Download a backup": "نزّل نسخة احتياطية",
+"This backup is from {d}, with {n} {u}.": "هذه النسخة من {d}، وفيها {n} {u}.",
+"This backup has {n} {u}.": "في هذه النسخة {n} {u}.",
+"Restoring replaces everything on this device with it.": "الاستعادة تستبدل كل ما على هذا الجهاز بها.",
+"Restore this backup": "استعد هذه النسخة",
+"Restore from a backup file": "استعد من ملف نسخة احتياطية",
+"That file is not a Hifdh Helper backup.": "هذا الملف ليس نسخة احتياطية من مساعد الحفظ.",
+"That file could not be read.": "تعذّرت قراءة هذا الملف.",
+"Moving from another phone?": "هل تنتقل من هاتف آخر؟",
+"If you made a backup file on your old phone or browser, restore it here instead of setting up again.": "إن كنت أنشأت ملف نسخة احتياطية على هاتفك أو متصفحك القديم، فاستعده هنا بدل الإعداد من جديد."
 };
